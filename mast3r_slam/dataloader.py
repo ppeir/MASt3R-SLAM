@@ -4,8 +4,13 @@ import cv2
 from natsort import natsorted
 import numpy as np
 import torch
-import pyrealsense2 as rs
 import yaml
+
+try:
+    import pyrealsense2 as rs
+    HAS_REALSENSE = True
+except ImportError:
+    HAS_REALSENSE = False
 
 from mast3r_slam.mast3r_utils import resize_img
 from mast3r_slam.config import config
@@ -270,7 +275,12 @@ class RGBFiles(MonocularDataset):
         super().__init__()
         self.use_calibration = False
         self.dataset_path = pathlib.Path(dataset_path)
-        self.rgb_files = natsorted(list((self.dataset_path).glob("*.png")))
+        files = natsorted(
+            list(self.dataset_path.glob("*.png")) +
+            list(self.dataset_path.glob("*.jpg")) +
+            list(self.dataset_path.glob("*.jpeg"))
+        )
+        self.rgb_files = files
         self.timestamps = np.arange(0, len(self.rgb_files)).astype(self.dtype) / 30.0
 
 
